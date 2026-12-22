@@ -15,5 +15,7 @@ public record CreateItemRequest(
         BigDecimal price,
 
         Boolean active
+        @Positive(message = "Daily limit must be greater than zero")
+                Integer dailyLimit
 
 ) {}
