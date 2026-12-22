@@ -11,6 +11,12 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import com.tdb.prasadam.dto.OrderPageResponse;
+import com.tdb.prasadam.entity.OrderStatus;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.RequestParam;
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
@@ -35,4 +41,37 @@ public class OrderController {
 
         return orderService.getOrderById(id);
     }
+
+    @GetMapping
+    public ResponseEntity<OrderPageResponse> searchOrders(
+
+            @RequestParam(required = false)
+            String phoneNumber,
+
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate collectionDate,
+
+            @RequestParam(required = false)
+            OrderStatus status,
+
+            @RequestParam(defaultValue = "0")
+            int page,
+
+            @RequestParam(defaultValue = "10")
+            int size
+    ) {
+
+        OrderPageResponse response =
+                orderService.searchOrders(
+                        phoneNumber,
+                        collectionDate,
+                        status,
+                        page,
+                        size
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
 }
