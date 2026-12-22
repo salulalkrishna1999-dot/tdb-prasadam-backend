@@ -8,6 +8,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.awt.print.Pageable;
 import java.time.LocalDate;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
+
 public interface CustomerOrderRepository
         extends JpaRepository<CustomerOrder, Long> {
 
@@ -23,4 +30,15 @@ public interface CustomerOrderRepository
             @Param("status") OrderStatus status,
             Pageable pageable
     );
+
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+    SELECT o FROM CustomerOrder o
+    WHERE o.id = :orderId
+    """)
+    Optional<CustomerOrder> findByIdForUpdate(
+            @Param("orderId") Long orderId
+    );
+
 }

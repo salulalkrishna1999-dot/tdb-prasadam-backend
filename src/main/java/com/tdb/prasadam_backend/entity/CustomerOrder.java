@@ -42,6 +42,19 @@ public class CustomerOrder {
     )
     private List<OrderLine> items = new ArrayList<>();
 
+    import java.time.Instant;
+
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
     public void addItem(OrderLine item) {
         items.add(item);
         item.setOrder(this);
