@@ -27,13 +27,23 @@ public class OrderService {
 
     private final CustomerOrderRepository orderRepository;
     private final PrasadamItemRepository itemRepository;
-
+    private final DailyLimitService dailyLimitService;
     public OrderService(
             CustomerOrderRepository orderRepository,
             PrasadamItemRepository itemRepository) {
 
         this.orderRepository = orderRepository;
         this.itemRepository = itemRepository;
+    }
+
+    public OrderService(
+            CustomerOrderRepository orderRepository,
+            PrasadamItemRepository itemRepository,
+            DailyLimitService dailyLimitService) {
+
+        this.orderRepository = orderRepository;
+        this.itemRepository = itemRepository;
+        this.dailyLimitService = dailyLimitService;
     }
 
     @Transactional
@@ -59,14 +69,11 @@ public class OrderService {
                 );
             }
 
-            PrasadamItem item = itemRepository
-                    .findById(itemRequest.itemId())
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    "Item not found: " + itemRequest.itemId()
-                            )
-                    );
-
+            PrasadamItem item = dailyLimitService.reserveQuantity(
+                    itemRequest.itemId(),
+                    request.collectionDate(),
+                    itemRequest.quantity()
+            );
             if (!item.isActive()) {
                 throw new IllegalArgumentException(
                         "Item is inactive: " + item.getName()

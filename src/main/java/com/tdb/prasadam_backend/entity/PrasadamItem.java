@@ -22,10 +22,22 @@ public class PrasadamItem {
     @Column(nullable = false)
     private boolean active = true;
 
+
+
+    @Column(name = "daily_limit")
+    private Integer dailyLimit;
+
     public Long getId() {
         return id;
     }
 
+    public Integer getDailyLimit() {
+        return dailyLimit;
+    }
+
+    public void setDailyLimit(Integer dailyLimit) {
+        this.dailyLimit = dailyLimit;
+    }
     public void setId(Long id) {
         this.id = id;
     }
