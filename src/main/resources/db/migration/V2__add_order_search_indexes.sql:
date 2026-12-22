@@ -1,0 +1,12 @@
+
+CREATE INDEX idx_order_phone_number
+    ON customer_order(phone_number);
+
+CREATE INDEX idx_order_collection_date
+    ON customer_order(collection_date);
+
+CREATE INDEX idx_order_status
+    ON customer_order(status);
+
+CREATE INDEX idx_order_date_status_id
+    ON customer_order(collection_date, status, id);

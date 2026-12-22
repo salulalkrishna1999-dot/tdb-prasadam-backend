@@ -14,6 +14,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
+import java.time.LocalDate;
+import com.tdb.prasadam.dto.OrderPageResponse;
+
 @Service
 public class OrderService {
 
@@ -122,5 +130,59 @@ public class OrderService {
                 order.getTotalAmount(),
                 items
         );
+
+
     }
+
+
+    public OrderPageResponse searchOrders(
+            String phoneNumber,
+            LocalDate collectionDate,
+            OrderStatus status,
+            int page,
+            int size) {
+
+        if (page < 0) {
+            throw new IllegalArgumentException(
+                    "Page number cannot be negative"
+            );
+        }
+
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Page size must be between 1 and 100"
+            );
+        }
+
+        // ID ASC provides a stable ordering.
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+
+        Page<CustomerOrder> orderPage =
+                orderRepository.searchOrders(
+                        phoneNumber,
+                        collectionDate,
+                        status,
+                        pageable
+                );
+
+        List<OrderResponse> orders = orderPage.getContent()
+                .stream()
+                .map(this::toOrderResponse)
+                .toList();
+
+        return new OrderPageResponse(
+                orders,
+                orderPage.getNumber(),
+                orderPage.getSize(),
+                orderPage.getTotalElements(),
+                orderPage.getTotalPages(),
+                orderPage.isFirst(),
+                orderPage.isLast()
+        );
+    }
+
 }
