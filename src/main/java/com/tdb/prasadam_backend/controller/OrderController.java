@@ -1,7 +1,7 @@
 package com.tdb.prasadam_backend.controller;
 
 
-
+import org.springframework.web.bind.annotation.PutMapping;
 import com.tdb.prasadam.dto.CreateOrderRequest;
 import com.tdb.prasadam.dto.OrderResponse;
 import com.tdb.prasadam.service.OrderService;
@@ -73,5 +73,12 @@ public class OrderController {
 
         return ResponseEntity.ok(response);
     }
+    @PutMapping("/{orderId}/cancel")
+    public ResponseEntity<Void> cancelOrder(
+            @PathVariable Long orderId) {
 
+        orderService.cancelOrder(orderId);
+
+        return ResponseEntity.noContent().build();
+    }
 }

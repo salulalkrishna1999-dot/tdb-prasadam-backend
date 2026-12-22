@@ -192,4 +192,58 @@ public class OrderService {
         );
     }
 
+    @Transactional
+    public void cancelOrder(Long orderId) {
+
+        CustomerOrder order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Order not found: " + orderId
+                        )
+                );
+
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new IllegalArgumentException(
+                    "Order is already cancelled"
+            );
+        }
+
+        if (order.getStatus() != OrderStatus.PLACED) {
+            throw new IllegalArgumentException(
+                    "Only placed orders can be cancelled"
+            );
+        }
+
+        // Release every reserved item quantity.
+        for (OrderLine line : order.getItems()) {
+
+            Long itemId = line.getPrasadamItem().getId();
+
+            DailyLimitUsage usage = usageRepository
+                    .findByItemIdAndCollectionDateForUpdate(
+                            itemId,
+                            order.getCollectionDate()
+                    )
+                    .orElse(null);
+
+            if (usage != null) {
+
+                int updatedQuantity =
+                        usage.getReservedQuantity() - line.getQuantity();
+
+                if (updatedQuantity < 0) {
+                    throw new IllegalStateException(
+                            "Reserved quantity cannot become negative"
+                    );
+                }
+
+                usage.setReservedQuantity(updatedQuantity);
+            }
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+
+        orderRepository.save(order);
+    }
+
 }
